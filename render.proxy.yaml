@@ -1,0 +1,19 @@
+# Create a same-origin frontend/API service alongside the existing static site.
+# Supply API_PROXY_SECRET in Render and match the value on the backend service.
+services:
+  - type: web
+    name: unimarket-auth-proxy
+    runtime: node
+    branch: version01
+    rootDir: frontend
+    buildCommand: npm ci && npm run build:proxy
+    startCommand: npm run start:production
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: API_PROXY_TARGET
+        value: https://unimarket-08di.onrender.com
+      - key: API_PROXY_SECRET
+        sync: false
+      - key: TRUST_PROXY_HOPS
+        value: "1"

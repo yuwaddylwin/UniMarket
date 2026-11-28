@@ -110,22 +110,23 @@ and publish `build`. Configure an SPA rewrite from `/*` to `/index.html`.
 `render.yaml` describes an optional new static preview; it does not manage the
 existing backend. Static hosting does not run `frontend/server.cjs`.
 
-The retained proxy deployment uses `npm run build:proxy` with
+The same-origin proxy deployment uses `npm run build:proxy` with
 `REACT_APP_API_URL` omitted, followed by `npm run start:production`.
-`API_PROXY_TARGET` and matching backend/frontend `API_PROXY_SECRET` values remain
-server-only settings. Preserve the deployment's `TRUST_PROXY_HOPS` value.
+`frontend/server.cjs` serves the built app and proxies `/api`, `/socket.io`,
+and `/uploads` to the backend. `render.proxy.yaml` defines a separate Render
+Web Service for this mode. Create it from the `version01` branch, set its
+`API_PROXY_SECRET` to the same value as the backend, and set the backend's
+`CLIENT_URL` to the new proxy service's exact HTTPS origin. Verify the new
+service before changing the existing static site's `/*` rule to redirect to
+the proxy service. Keep the proxy target and `TRUST_PROXY_HOPS` aligned with
+the deployment.
 
 Production uses `NODE_ENV=production`. `CLIENT_URL` must exactly match the
-frontend origin. The backend defaults to `COOKIE_SAME_SITE=none` in production
-so an HTTPS static frontend can send its HttpOnly session cookie to a separate
-HTTPS API origin; it defaults to `lax` for local development. Both sites must
-use HTTPS, and the user's browser must allow third-party cookies for that
-cross-site deployment. Setting the frontend and API under the same registrable
-domain (or using the same-origin proxy) avoids third-party-cookie restrictions.
-Cross-site hosts require secure `SameSite=None` cookies and browser support for
-third-party cookies; same-site HTTPS domains or the existing proxy avoid that
-dependency. Socket.IO currently runs on one backend server. Retain stable VAPID
-keys and serve `/chat-sw.js` from the frontend origin.
+frontend origin. Direct static-to-backend calls use cross-site cookies and can
+fail in browsers that block third-party cookies even with `SameSite=None`.
+The same-origin proxy avoids that dependency for API requests and Socket.IO.
+Socket.IO currently runs on one backend server. Retain stable VAPID keys and
+serve `/chat-sw.js` from the frontend origin.
 
 ## Maintenance
 
