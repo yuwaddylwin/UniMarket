@@ -16,7 +16,8 @@ export const digest = (value) =>
     .update(value)
     .digest("hex");
 export function cookieOptions() {
-  const sameSite = process.env.COOKIE_SAME_SITE || "lax";
+  const sameSite = process.env.COOKIE_SAME_SITE ||
+    (process.env.NODE_ENV === "production" ? "none" : "lax");
   if (!["lax", "none"].includes(sameSite))
     throw new Error("COOKIE_SAME_SITE must be lax or none.");
   if (sameSite === "none" && process.env.NODE_ENV !== "production")

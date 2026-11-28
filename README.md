@@ -115,8 +115,13 @@ The retained proxy deployment uses `npm run build:proxy` with
 `API_PROXY_TARGET` and matching backend/frontend `API_PROXY_SECRET` values remain
 server-only settings. Preserve the deployment's `TRUST_PROXY_HOPS` value.
 
-Production uses `NODE_ENV=production`. Preserve `CLIENT_URL`,
-and `COOKIE_SAME_SITE`.
+Production uses `NODE_ENV=production`. `CLIENT_URL` must exactly match the
+frontend origin. The backend defaults to `COOKIE_SAME_SITE=none` in production
+so an HTTPS static frontend can send its HttpOnly session cookie to a separate
+HTTPS API origin; it defaults to `lax` for local development. Both sites must
+use HTTPS, and the user's browser must allow third-party cookies for that
+cross-site deployment. Setting the frontend and API under the same registrable
+domain (or using the same-origin proxy) avoids third-party-cookie restrictions.
 Cross-site hosts require secure `SameSite=None` cookies and browser support for
 third-party cookies; same-site HTTPS domains or the existing proxy avoid that
 dependency. Socket.IO currently runs on one backend server. Retain stable VAPID
